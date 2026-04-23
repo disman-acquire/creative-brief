@@ -1,19 +1,14 @@
-export type Client =
-  | "Betly WV"
-  | "Ember NJ"
-  | "Free to Play PA"
-  | "Desert Diamond"
-  | "Other"
-  | "";
+export type Urgency = "Low" | "Medium" | "High" | "Urgent" | "";
+
+export const URGENCY_OPTIONS: Urgency[] = ["Low", "Medium", "High", "Urgent"];
 
 export interface BriefInput {
-  stakeholder: string;
+  requestor: string;
   taskName: string;
   objective: string;
   deliverables: string;
-  owners?: string;
-  dueDate?: string;
-  client?: Client;
+  urgency?: Urgency;
+  client?: string;
   referenceLinks?: string;
   featuredGames?: string;
   promo?: string;

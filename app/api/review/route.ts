@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (!brief.stakeholder || !brief.taskName || !brief.objective || !brief.deliverables) {
+  if (!brief.requestor || !brief.taskName || !brief.objective || !brief.deliverables) {
     return NextResponse.json(
       { error: "Missing required fields" },
       { status: 400 },

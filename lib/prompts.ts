@@ -37,10 +37,10 @@ Rules:
 - If brand guidelines are provided, surface any mandatory claims/disclaimers in the USPs/claims section and reflect tone guidance in the Brand & constraints section. Do not paste the full guidelines into the brief.
 
 Template:
-**Stakeholder:** {name}
+**Requestor:** {name}
 **Task Name:** {task name}
-**Owners:** {owners or "TBD"}
-**Due:** {due date or "TBD"}
+**Client:** {client or "TBD"}
+**Urgency:** {urgency or "TBD"}
 
 **Objective**
 {clear 1-2 sentence objective}

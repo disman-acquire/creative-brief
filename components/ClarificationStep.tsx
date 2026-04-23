@@ -68,10 +68,12 @@ export default function ClarificationStep({
                 </label>
                 <textarea
                   className="textarea mt-2"
-                  placeholder="Your answer (optional)"
                   value={answers[i] ?? ""}
                   onChange={(e) => updateAnswer(i, e.target.value)}
                 />
+                <p className="helper mt-1">
+                  Answer optional — skip any question to leave it as TBD in the final brief.
+                </p>
               </div>
             ))}
           </div>

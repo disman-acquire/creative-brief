@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 interface Props {
   value: string;
   filename: string;
+  presetFromClient?: boolean;
   onChange: (text: string, filename: string) => void;
   onClear: () => void;
 }
@@ -15,6 +16,7 @@ const MAX_MB = 4;
 export default function BrandGuidelinesUpload({
   value,
   filename,
+  presetFromClient,
   onChange,
   onClear,
 }: Props) {
@@ -47,78 +49,76 @@ export default function BrandGuidelinesUpload({
     }
   }
 
-  function handleClear() {
-    onClear();
-    setError(null);
-    if (inputRef.current) inputRef.current.value = "";
-  }
-
+  const hasFile = Boolean(filename);
   const hasContent = Boolean(value);
+
+  let helperText: string;
+  if (hasFile) {
+    helperText = "Using the uploaded file. Clear to go back to the client preset.";
+  } else if (presetFromClient) {
+    helperText = "Auto-loaded from this client's saved guidelines. Edit for this brief, or upload a file to override.";
+  } else if (hasContent) {
+    helperText = "Edit freely, or upload a file to replace.";
+  } else {
+    helperText = `Optional. Pick a client above to auto-load their guidelines, or upload a PDF/DOCX/TXT/MD (max ${MAX_MB} MB).`;
+  }
 
   return (
     <div>
-      <label className="label">Brand guidelines (optional)</label>
-      <p className="helper mb-2">
-        Upload a PDF, DOCX, TXT, or MD. Claude will extract the ad-relevant
-        guidance and include it as context. Max {MAX_MB} MB.
-      </p>
+      <label className="label">Brand guidelines</label>
+      <p className="helper mb-2">{helperText}</p>
 
-      {!hasContent && (
-        <div className="flex items-center gap-3">
-          <label className="btn-secondary cursor-pointer">
-            <input
-              ref={inputRef}
-              type="file"
-              accept={ACCEPT}
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void handleFile(f);
-              }}
-              disabled={uploading}
-            />
-            {uploading ? (
-              <>
-                <Spinner /> Extracting…
-              </>
-            ) : (
-              "Choose file"
-            )}
-          </label>
-          <span className="text-xs text-neutral-500">
-            {uploading ? "Reading with Claude…" : "No file selected"}
-          </span>
-        </div>
-      )}
-
-      {hasContent && (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3 rounded-md border border-surface-border bg-surface px-3 py-2 text-sm">
-            <div className="flex items-center gap-2 truncate">
-              <FileIcon />
-              <span className="truncate text-neutral-200">
-                {filename || "Uploaded file"}
-              </span>
-            </div>
-            <button
-              type="button"
-              className="text-xs text-neutral-400 hover:text-neutral-200"
-              onClick={handleClear}
-            >
-              Clear
-            </button>
+      {hasFile && (
+        <div className="mb-2 flex items-center justify-between gap-3 rounded-md border border-surface-border bg-surface px-3 py-2 text-sm">
+          <div className="flex items-center gap-2 truncate">
+            <FileIcon />
+            <span className="truncate text-neutral-200">{filename}</span>
           </div>
-          <textarea
-            className="textarea min-h-[140px]"
-            value={value}
-            onChange={(e) => onChange(e.target.value, filename)}
-          />
-          <p className="helper">
-            Extracted content above — edit freely. It's included as context in
-            both the review and final brief steps.
-          </p>
+          <button
+            type="button"
+            className="text-xs text-neutral-400 hover:text-neutral-200"
+            onClick={onClear}
+          >
+            Clear
+          </button>
         </div>
       )}
+
+      <textarea
+        className="textarea min-h-[140px]"
+        value={value}
+        onChange={(e) => onChange(e.target.value, filename)}
+      />
+
+      <div className="mt-2 flex items-center gap-3">
+        <label className="btn-secondary cursor-pointer">
+          <input
+            ref={inputRef}
+            type="file"
+            accept={ACCEPT}
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void handleFile(f);
+            }}
+            disabled={uploading}
+          />
+          {uploading ? (
+            <>
+              <Spinner /> Extracting…
+            </>
+          ) : hasFile ? (
+            "Replace file"
+          ) : hasContent ? (
+            "Upload file instead"
+          ) : (
+            "Upload file"
+          )}
+        </label>
+        {uploading && (
+          <span className="text-xs text-neutral-500">Reading with Claude…</span>
+        )}
+      </div>
 
       {error && (
         <div className="mt-2 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">

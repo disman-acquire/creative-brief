@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   }
 
   const { brief, answers } = body;
-  if (!brief?.stakeholder || !brief?.taskName || !brief?.objective || !brief?.deliverables) {
+  if (!brief?.requestor || !brief?.taskName || !brief?.objective || !brief?.deliverables) {
     return NextResponse.json(
       { error: "Missing required fields" },
       { status: 400 },

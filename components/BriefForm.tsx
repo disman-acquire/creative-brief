@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { BriefInput, Client } from "@/lib/types";
+import type { BriefInput, Urgency } from "@/lib/types";
+import { URGENCY_OPTIONS } from "@/lib/types";
+import { CLIENTS, getClientGuidelines } from "@/lib/clients";
 import BrandGuidelinesUpload from "./BrandGuidelinesUpload";
 
 interface Props {
@@ -10,22 +12,12 @@ interface Props {
   onSubmit: (brief: BriefInput) => void;
 }
 
-const CLIENTS: Client[] = [
-  "",
-  "Betly WV",
-  "Ember NJ",
-  "Free to Play PA",
-  "Desert Diamond",
-  "Other",
-];
-
 const EMPTY: BriefInput = {
-  stakeholder: "",
+  requestor: "",
   taskName: "",
   objective: "",
   deliverables: "",
-  owners: "",
-  dueDate: "",
+  urgency: "",
   client: "",
   referenceLinks: "",
   featuredGames: "",
@@ -47,15 +39,32 @@ export default function BriefForm({ initial, loading, onSubmit }: Props) {
     setForm((f) => ({ ...f, [key]: value }));
   }
 
+  function handleClientChange(name: string) {
+    setForm((f) => ({
+      ...f,
+      client: name,
+      brandGuidelines: getClientGuidelines(name),
+      brandGuidelinesFilename: "",
+    }));
+  }
+
+  function handleClearBrandGuidelines() {
+    setForm((f) => ({
+      ...f,
+      brandGuidelines: getClientGuidelines(f.client),
+      brandGuidelinesFilename: "",
+    }));
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (
-      !form.stakeholder.trim() ||
+      !form.requestor.trim() ||
       !form.taskName.trim() ||
       !form.objective.trim() ||
       !form.deliverables.trim()
     ) {
-      setError("Stakeholder, Task name, Objective, and Deliverables are required.");
+      setError("Requestor, Task name, Objective, and Deliverables are required.");
       return;
     }
     setError(null);
@@ -70,13 +79,12 @@ export default function BriefForm({ initial, loading, onSubmit }: Props) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="label">
-              Stakeholder <span className="text-accent">*</span>
+              Requestor <span className="text-accent">*</span>
             </label>
             <input
               className="input"
-              placeholder="Max, Sam, etc."
-              value={form.stakeholder}
-              onChange={(e) => update("stakeholder", e.target.value)}
+              value={form.requestor}
+              onChange={(e) => update("requestor", e.target.value)}
             />
             <p className="helper">Who's requesting this work.</p>
           </div>
@@ -86,60 +94,10 @@ export default function BriefForm({ initial, loading, onSubmit }: Props) {
             </label>
             <input
               className="input"
-              placeholder="e.g. UGC video test with new game"
               value={form.taskName}
               onChange={(e) => update("taskName", e.target.value)}
             />
-          </div>
-        </div>
-
-        <div>
-          <label className="label">
-            Objective <span className="text-accent">*</span>
-          </label>
-          <textarea
-            className="textarea"
-            placeholder="e.g. refresh top UAC video with deposit match, test new game + UI concept"
-            value={form.objective}
-            onChange={(e) => update("objective", e.target.value)}
-          />
-        </div>
-
-        <div>
-          <label className="label">
-            Deliverables <span className="text-accent">*</span>
-          </label>
-          <textarea
-            className="textarea"
-            placeholder={'e.g. "2 static ads 1080x1080, 1 video 9:16 under 15s"'}
-            value={form.deliverables}
-            onChange={(e) => update("deliverables", e.target.value)}
-          />
-          <p className="helper">Include qty, format, dimensions, and length if video.</p>
-        </div>
-      </div>
-
-      <div className="card space-y-5">
-        <h2 className="text-lg font-semibold">Context (optional)</h2>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="label">Owners</label>
-            <input
-              className="input"
-              placeholder="e.g. @Eric, @Nico"
-              value={form.owners ?? ""}
-              onChange={(e) => update("owners", e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="label">Due date</label>
-            <input
-              type="date"
-              className="input"
-              value={form.dueDate ?? ""}
-              onChange={(e) => update("dueDate", e.target.value)}
-            />
+            <p className="helper">Short descriptor.</p>
           </div>
         </div>
 
@@ -148,19 +106,53 @@ export default function BriefForm({ initial, loading, onSubmit }: Props) {
           <select
             className="select"
             value={form.client ?? ""}
-            onChange={(e) => update("client", e.target.value as Client)}
+            onChange={(e) => handleClientChange(e.target.value)}
           >
+            <option value="">— Select client —</option>
             {CLIENTS.map((c) => (
-              <option key={c} value={c}>
-                {c === "" ? "— Select client —" : c}
+              <option key={c.name} value={c.name}>
+                {c.name}
               </option>
             ))}
           </select>
+          <p className="helper">
+            Picking a client auto-loads its brand guidelines below. You can still
+            edit them for this brief or upload a file to override.
+          </p>
+        </div>
+
+        <div>
+          <label className="label">
+            Objective <span className="text-accent">*</span>
+          </label>
+          <textarea
+            className="textarea"
+            value={form.objective}
+            onChange={(e) => update("objective", e.target.value)}
+          />
+          <p className="helper">What are we trying to accomplish?</p>
+        </div>
+
+        <div>
+          <label className="label">
+            Deliverables <span className="text-accent">*</span>
+          </label>
+          <textarea
+            className="textarea"
+            value={form.deliverables}
+            onChange={(e) => update("deliverables", e.target.value)}
+          />
+          <p className="helper">
+            Include qty, format, dimensions, and length if video.
+          </p>
         </div>
 
         <BrandGuidelinesUpload
           value={form.brandGuidelines ?? ""}
           filename={form.brandGuidelinesFilename ?? ""}
+          presetFromClient={Boolean(
+            form.client && getClientGuidelines(form.client),
+          )}
           onChange={(text, filename) => {
             setForm((f) => ({
               ...f,
@@ -168,63 +160,80 @@ export default function BriefForm({ initial, loading, onSubmit }: Props) {
               brandGuidelinesFilename: filename,
             }));
           }}
-          onClear={() => {
-            setForm((f) => ({
-              ...f,
-              brandGuidelines: "",
-              brandGuidelinesFilename: "",
-            }));
-          }}
+          onClear={handleClearBrandGuidelines}
         />
+      </div>
+
+      <div className="card space-y-5">
+        <h2 className="text-lg font-semibold">Context</h2>
+
+        <div>
+          <label className="label">Urgency</label>
+          <select
+            className="select"
+            value={form.urgency ?? ""}
+            onChange={(e) => update("urgency", e.target.value as Urgency)}
+          >
+            <option value="">— Select urgency —</option>
+            {URGENCY_OPTIONS.map((u) => (
+              <option key={u} value={u}>
+                {u}
+              </option>
+            ))}
+          </select>
+          <p className="helper">How soon does this need to ship?</p>
+        </div>
 
         <div>
           <label className="label">Reference links</label>
           <textarea
             className="textarea"
-            placeholder={"One per line. Labels OK, e.g.\nStyle ref: https://...\nTop performer: https://..."}
             value={form.referenceLinks ?? ""}
             onChange={(e) => update("referenceLinks", e.target.value)}
           />
+          <p className="helper">One per line. Labels OK.</p>
         </div>
 
         <div>
           <label className="label">Featured games</label>
           <input
             className="input"
-            placeholder="e.g. Cash Eruption, Buffalo Gold"
             value={form.featuredGames ?? ""}
             onChange={(e) => update("featuredGames", e.target.value)}
           />
+          <p className="helper">Which games to feature.</p>
         </div>
 
         <div>
           <label className="label">Promo / offer</label>
           <textarea
             className="textarea"
-            placeholder={'Use "exact verbiage" for anything that must appear on screen or in VO.'}
             value={form.promo ?? ""}
             onChange={(e) => update("promo", e.target.value)}
           />
+          <p className="helper">
+            Use "exact verbiage" for anything that must appear on screen or in VO.
+          </p>
         </div>
 
         <div>
           <label className="label">Script additions</label>
           <textarea
             className="textarea"
-            placeholder={'e.g. after "$500 total" add "Plus triple your daily spins..."'}
             value={form.scriptAdditions ?? ""}
             onChange={(e) => update("scriptAdditions", e.target.value)}
           />
+          <p className="helper">Exact copy in quotes.</p>
         </div>
 
         <div>
           <label className="label">USPs / claims to hit</label>
           <textarea
             className="textarea"
-            placeholder={"One per line:\n- No wagering requirements\n- Fastest payouts in WV"}
             value={form.usps ?? ""}
             onChange={(e) => update("usps", e.target.value)}
           />
+          <p className="helper">One per line.</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -232,19 +241,19 @@ export default function BriefForm({ initial, loading, onSubmit }: Props) {
             <label className="label">Tone</label>
             <input
               className="input"
-              placeholder='e.g. "energetic", "casual"'
               value={form.tone ?? ""}
               onChange={(e) => update("tone", e.target.value)}
             />
+            <p className="helper">How the ad should feel.</p>
           </div>
           <div>
             <label className="label">Constraints / "Do not"</label>
             <input
               className="input"
-              placeholder="e.g. no spokesperson, avoid neon colors"
               value={form.constraints ?? ""}
               onChange={(e) => update("constraints", e.target.value)}
             />
+            <p className="helper">Things to avoid.</p>
           </div>
         </div>
 
@@ -252,10 +261,10 @@ export default function BriefForm({ initial, loading, onSubmit }: Props) {
           <label className="label">Additional comments</label>
           <textarea
             className="textarea"
-            placeholder="Anything else the team should know."
             value={form.comments ?? ""}
             onChange={(e) => update("comments", e.target.value)}
           />
+          <p className="helper">Anything else the team should know.</p>
         </div>
       </div>
 
