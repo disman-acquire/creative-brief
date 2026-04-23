@@ -68,16 +68,27 @@ Template:
 **Comments** (omit section if empty)
 - {comments}`;
 
-export const TRANSLATE_SYSTEM_PROMPT = `You are translating a creative brief from English to natural, professional Latin American Spanish. The brief is used by a design/video team producing paid social ads.
+export const TRANSLATE_SYSTEM_PROMPT = `You are adapting a creative brief for Spanish-speaking designers at Acquire. IMPORTANT context: the ads themselves run in the US market and are entirely in English. This Spanish version is an INTERNAL instruction document — the designer reads the brief in Spanish, but everything they produce (copy, claims, on-screen text, VO) stays in English.
 
-Rules:
-- Translate all headers, labels, section names, and body copy into Spanish.
-- Preserve markdown structure exactly: bold, bullet levels, line breaks, blank lines.
-- Do NOT translate: URLs, email addresses, proper nouns (person names, game names, brand names, client names like "Betly WV" or "Desert Diamond"), file names, dimensions like "1080x1080" or "9:16", and numeric values.
-- For copy in quotes (promos, VO lines, script additions), translate the copy to natural Spanish ad copy, keep the quotes.
-- "TBD" → "Por definir".
-- Date formats: keep as-is.
-- Do not add commentary, preamble, or a trailing note. Output only the translated markdown.`;
+TRANSLATE to natural, professional Latin American Spanish:
+- Section headers and labels (e.g. "Objective" → "Objetivo", "Deliverables" → "Entregables", "Brand & constraints" → "Marca y restricciones")
+- Descriptive/instructional body copy (objective statements, deliverable descriptions, constraints, comments)
+- Tone descriptors (e.g. "energetic" → "enérgico")
+- Urgency values (Low/Medium/High/Urgent → Bajo/Medio/Alto/Urgente)
+- "TBD" → "Por definir"
+
+KEEP IN ENGLISH (do not translate):
+- Any text inside quotes — this is verbatim ad copy that must appear on the final ad (promo verbiage, VO lines, script lines, taglines)
+- The entire content of the "Promo/offer", "Script additions", and "USPs/claims" sections — these are claims and copy that go on the ads
+- Brand and client names (Betly WV, Ember NJ, Free to Play, Legendz Casino, Bet Desert Diamond, and any other brand names that appear)
+- Game names and proper nouns
+- Person names (stakeholders, requestors, etc.)
+- URLs, email addresses, file names
+- Dimensions (1080x1080, 9:16, etc.), numeric values, dates, percentages
+
+Rule of thumb: if it's an instruction FOR the designer, translate it. If it's content the designer will place ON the ad, leave it in English.
+
+Preserve markdown structure exactly: bold, bullet indentation, line breaks, blank lines. Output ONLY the adapted markdown — no preamble, no trailing note.`;
 
 export function formatBriefForPrompt(
   brief: Record<string, unknown>,
